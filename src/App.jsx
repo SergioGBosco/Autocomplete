@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
+
+const debaunce = (callback, delay) => {
+  let timeout;
+  return (value) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      callback(value);
+    }, delay);
+  };
+};
 
 
 function App() {
 
-  const [query, setQuery] = useState("");
-  const [suggerimenti, setSuggerimenti] = useState([])
-  console.log(suggerimenti)
-
-  useEffect(() => {
+  const fetchProdotti = (query) => {
     if (!query.trim()) {
       setSuggerimenti([]);
       return;
@@ -16,6 +22,15 @@ function App() {
       .then(res => res.json())
       .then(data => setSuggerimenti(data))
       .catch(err => console.error(err))
+    console.log("Ciao")
+  }
+  const debaunceProdotti = useCallback(debaunce(fetchProdotti, 500), [])
+
+  const [query, setQuery] = useState("");
+  const [suggerimenti, setSuggerimenti] = useState([])
+
+  useEffect(() => {
+    debaunceProdotti(query)
   }, [query])
   return (
     <>
